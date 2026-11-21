@@ -120,6 +120,8 @@
             members: [{ user_id: ME, display_name: 'Guillem', email: 'guillem@example.com', joined: '2026-10-17T08:00:00Z', last_sign_in: '2026-11-15T10:00:00Z', devices: 3 },
                       { user_id: 'u2', display_name: 'Sílvia', email: 'silvia@example.com', joined: '2026-10-17T08:10:00Z', last_sign_in: '2026-11-14T10:00:00Z', devices: 2 }],
             devices: [{ id: 'd1', user_id: ME, name: 'iPhone · iOS 18', created: '2026-10-17T08:24:00Z' }, { id: 'd2', user_id: 'u2', name: null, created: '2026-10-19T19:40:00Z' }] }, error: null };
+          if (name === 'app_status') return { data: window.__status || { last_backup: new Date(Date.now() - 5 * 864e5).toISOString(), backups: 3, devices_mine: 1, devices_all: 3, angia_used_today: 4, gemini_ready: true,
+            jobs: [{ name: 'eventos-aviso', last_run: new Date(Date.now() - 3 * 60e3).toISOString(), status: 'succeeded' }, { name: 'copia-mensual', last_run: new Date(Date.now() - 6 * 864e5).toISOString(), status: 'succeeded' }, { name: 'menu-hoy', last_run: new Date(Date.now() - 864e5).toISOString(), status: 'failed' }] }, error: null };
           if (name === 'admin_regenerate_invite') { window.__code = 'nuevo0000000'; return { data: 'nuevo0000000', error: null }; }
           if (name === 'admin_backup_now') return { data: '2026-11-16T00:00:00Z', error: null };
           return { data: null, error: null };

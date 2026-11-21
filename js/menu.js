@@ -25,6 +25,7 @@ function renderMenu() {
   }
   box.append(el('button',{class:'soft',style:'width:100%;margin-top:6px',text:tr('+ Añadir o corregir un día'),onclick:()=>menuForm(null)}));
   box.append(el('button',{class:'soft',style:'width:100%;margin-top:8px',text:tr('Pegar el menú de todo el mes'),onclick:menuBulk}));
+  box.append(el('button',{class:'soft',style:'width:100%;margin-top:8px',text:tr('🏫 Marcar días sin cole'),onclick:closureForm}));
 }
 
 /* --- carga del menú en bloque: se pega el texto y se ve una vista previa antes de guardar --- */
@@ -148,4 +149,36 @@ function menuForm(key) {
       () => { state.menu = state.menu.filter(m => m.id !== ex.id); renderMenu(); },
       () => { state.menu.push(ex); renderMenu(); }); }}));
   openSheet(...kids);
+}
+
+/* --- días sin cole: festivos, puentes, vacaciones. Se guardan como un «menú» con la etiqueta «Sin cole» (así entran en copias, avisos y calendario) --- */
+function closureForm() {
+  const today = ymd(new Date());
+  const from = el('input',{type:'date',value:today}), to = el('input',{type:'date'});
+  const reason = el('input',{placeholder:tr('Motivo (festivo, puente, vacaciones…)'),maxlength:'60'});
+  const err = el('div',{class:'err'});
+  const save = el('button',{text:tr('Guardar'),style:'flex:1'});
+  save.onclick = async () => {
+    const a = from.value, b = to.value || from.value;
+    if (!a) { err.textContent = tr('Pon la fecha.'); return; }
+    if (b < a) { err.textContent = tr('El fin es anterior al inicio.'); return; }
+    const days = []; for (let k = a, n = 0; k <= b && n < 62; k = addDaysYmd(k, 1), n++) if (![0, 6].includes(keyDate(k).getDay())) days.push(k);
+    if (!days.length) { err.textContent = tr('Solo hay fin de semana en ese rango.'); return; }
+    if (days.length > 31) { err.textContent = tr('Máximo 31 días de una vez.'); return; }
+    const replaced = days.filter(k => { const m = menuOf(k); return m && m.meals.length && m.meals[0].label !== 'Sin cole'; }).length;
+    if (replaced && !confirm(tr('Esto sustituye el menú ya cargado de ') + replaced + (replaced === 1 ? tr(' día.') : tr(' días.')) + tr(' ¿Seguir?'))) return;
+    save.disabled = true;
+    const txt = reason.value.trim() || tr('Sin cole');
+    const rows = days.map(k => ({ household_id: state.household.id, day: k, meals: [{ label: 'Sin cole', text: txt }], updated_at: new Date().toISOString() }));
+    const { data, error } = await sb.from('menu_days').upsert(rows, { onConflict:'household_id,day' }).select();
+    if (error) { err.textContent = errMsg(error); save.disabled = false; return; }
+    const keys = new Set((data || []).map(r => r.day));
+    state.menu = state.menu.filter(m => !keys.has(m.day)).concat(data || []);
+    closeSheet(); render(); toast(days.length + (days.length === 1 ? tr(' día sin cole') : tr(' días sin cole')));
+  };
+  openSheet(el('h3',{text:tr('Días sin cole')}),
+    el('p',{class:'small muted',text:tr('Salen en el calendario y el aviso de la mañana dirá que no hay cole. Los fines de semana se saltan.')}),
+    el('label',{class:'f',text:tr('Desde')}), from, el('label',{class:'f',text:tr('Hasta (opcional)')}), to,
+    el('label',{class:'f',text:tr('Motivo')}), reason, err,
+    el('div',{class:'row',style:'margin-top:12px'}, el('button',{class:'ghost',text:tr('Cancelar'),onclick:closeSheet}), save));
 }

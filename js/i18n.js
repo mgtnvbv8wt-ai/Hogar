@@ -343,6 +343,25 @@ Object.assign(CA, {
 Object.assign(HTML_CA, { '🧠 Memoria': "🧠 Memòria" });
 Object.assign(CA, { '📷 Foto': "📷 Foto", 'No he podido leer la foto.': "No he pogut llegir la foto.", 'La foto es demasiado grande.': "La foto és massa gran.", 'No puedo leer ese tipo de imagen.': "No puc llegir aquest tipus d'imatge." });
 Object.assign(HTML_CA, { 'Foto lista para enviar': "Foto a punt per enviar", 'Adjuntar foto': "Adjuntar una foto", 'Quitar foto': "Treure la foto" });
+Object.assign(CA, {
+  '1 semana antes': "1 setmana abans", 'Una semana antes, a las 8:00': "Una setmana abans, a les 8:00",
+  'Sin cole': "Sense escola", '🏫 Marcar días sin cole': "🏫 Marcar dies sense escola", 'Días sin cole': "Dies sense escola",
+  'Motivo (festivo, puente, vacaciones…)': "Motiu (festiu, pont, vacances…)", 'Motivo': "Motiu", 'Desde': "Des de", 'Hasta (opcional)': "Fins a (opcional)",
+  'Solo hay fin de semana en ese rango.': "Només hi ha cap de setmana en aquest interval.", 'Máximo 31 días de una vez.': "Màxim 31 dies de cop.",
+  'Esto sustituye el menú ya cargado de ': "Això substitueix el menú ja carregat de ", ' día.': " dia.", ' días.': " dies.", ' ¿Seguir?': " Continuar?",
+  ' día sin cole': " dia sense escola", ' días sin cole': " dies sense escola",
+  'Salen en el calendario y el aviso de la mañana dirá que no hay cole. Los fines de semana se saltan.': "Surten al calendari i l'avís del matí dirà que no hi ha escola. Els caps de setmana se salten.",
+  'Orden de los pasillos': "Ordre dels passadissos", '↕ Orden de los pasillos': "↕ Ordre dels passadissos", 'Orden original': "Ordre original", 'Subir': "Pujar", 'Bajar': "Baixar",
+  'Pon las categorías en el orden en que recorres el súper. Solo cambia en este móvil.': "Posa les categories en l'ordre en què recorres el súper. Només canvia en aquest mòbil.",
+  'Estado de la app': "Estat de l'app", 'Cargando…': "Carregant…", 'No he podido consultar el estado ahora.': "Ara no he pogut consultar l'estat.",
+  'Versión de la app': "Versió de l'app", 'Copia de seguridad': "Còpia de seguretat", 'Última: ': "Darrera: ", 'guardadas': "desades", 'Todavía no hay ninguna': "Encara no n'hi ha cap",
+  'Avisos en este móvil': "Avisos en aquest mòbil", 'Activados': "Activats", 'No están activados en este móvil': "No estan activats en aquest mòbil", 'Móviles con avisos en casa': "Mòbils amb avisos a casa",
+  'Preguntas de hoy: ': "Preguntes d'avui: ", 'Sin clave de Gemini': "Sense clau de Gemini", 'Tareas programadas': "Tasques programades",
+  'Recordatorios de eventos': "Recordatoris d'esdeveniments", 'Copia mensual': "Còpia mensual", 'Aviso del menú': "Avís del menú", 'Aviso de menú que falta': "Avís de menú que falta",
+  'Resumen de tareas': "Resum de tasques", 'Buenos días': "Bon dia", 'Última vez: ': "Darrera vegada: ", 'Aún no se ha ejecutado': "Encara no s'ha executat",
+  'Resumen de buenos días (8:15)': "Resum de bon dia (8:15)"
+});
+Object.assign(HTML_CA, { 'Estado de la app': "Estat de l'app" });
 document.documentElement.lang = LANG;
 if (LANG === 'ca') {
   const T = x => { const k = x.trim(); const v = HTML_CA[k] || CA[k]; return v ? x.replace(k, v) : x; };

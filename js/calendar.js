@@ -33,6 +33,9 @@ function occurrences(e, from, to) {          // apariciones con inicio en [from,
   }
   return out;
 }
+// días sin cole (se guardan en el menú con la etiqueta «Sin cole»): salen también en el calendario
+const closureOn = d => { const m = menuOf(ymd(d)); return m && m.meals && m.meals[0] && m.meals[0].label === 'Sin cole' ? m.meals[0].text : null; };
+const closureRow = txt => el('div',{class:'ev closed'}, el('div',{class:'time',text:'🏫'}), el('div',{class:'body'}, el('div',{class:'t',text:tr('Sin cole')}), el('div',{class:'small muted',text:txt})));
 function eventsOn(d) {
   const a = new Date(d.getFullYear(), d.getMonth(), d.getDate()), b = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
   return state.events.flatMap(e => occurrences(e, a, b)).sort((x, y) => x.starts_at.localeCompare(y.starts_at));
@@ -56,15 +59,16 @@ function renderCal() {
   const today = new Date();
   for (let i=0;i<42;i++) {
     const d = new Date(start.getFullYear(), start.getMonth(), start.getDate()+i);
-    const b = el('button',{class:'day'+(d.getMonth()!==mo?' out':'')+(sameDay(d,today)?' today':'')+(sameDay(d,state.sel)?' sel':'')+(eventsOn(d).length?' has':'')},
+    const b = el('button',{class:'day'+(d.getMonth()!==mo?' out':'')+(sameDay(d,today)?' today':'')+(sameDay(d,state.sel)?' sel':'')+(eventsOn(d).length?' has':'')+(closureOn(d)?' closed':'')},
       el('span',{text:d.getDate()}), el('span',{class:'dot'}));
     b.onclick = () => { state.sel = d; if (d.getMonth()!==mo) state.month = new Date(d.getFullYear(), d.getMonth(), 1); render(); };
     days.append(b);
   }
   $('#dayTitle').textContent = fmtDay(state.sel);
   const list = $('#dayList'); list.replaceChildren();
-  const evs = eventsOn(state.sel);
-  if (!evs.length) list.append(el('div',{class:'empty',text:tr('Nada planeado este día.')}));
+  const evs = eventsOn(state.sel), cl = closureOn(state.sel);
+  if (cl) list.append(closureRow(cl));
+  if (!evs.length && !cl) list.append(el('div',{class:'empty',text:tr('Nada planeado este día.')}));
   evs.forEach(e => list.append(evRow(e, false)));
 }
 /* ---------- semana ---------- */
@@ -80,7 +84,7 @@ function renderWeek() {
       el('div',{class:'wh'},
         el('strong',{text:d.toLocaleDateString(LOCALE, { weekday:'long', day:'numeric' }) + (isToday ? ' · ' + tr('hoy') : '')}),
         el('button',{class:'ghost','aria-label':tr('Añadir evento'),text:'+',onclick:()=>eventForm(d)})),
-      el('div',{class:'card'}, ...(evs.length ? evs.map(e => evRow(e, false)) : [el('div',{class:'small muted',style:'padding:4px 2px',text:tr('Nada planeado este día.')})]))));
+      el('div',{class:'card'}, ...(closureOn(d) ? [closureRow(closureOn(d))] : []), ...(evs.length ? evs.map(e => evRow(e, false)) : (closureOn(d) ? [] : [el('div',{class:'small muted',style:'padding:4px 2px',text:tr('Nada planeado este día.')})])))));
   }
 }
 const shiftWeek = n => { const m = mondayOf(state.sel); state.sel = new Date(m.getFullYear(), m.getMonth(), m.getDate() + 7 * n); state.month = new Date(state.sel.getFullYear(), state.sel.getMonth(), 1); render(); };
@@ -136,8 +140,8 @@ function eventForm(day, ev=null) {
   const untilWrap = el('div',{}, el('label',{class:'f',text:tr('Repetir hasta (opcional)')}), until);
   const syncRecur = () => { untilWrap.hidden = !recur.value; };
   recur.onchange = syncRecur;
-  const REMIND_TIMED = [['',tr('Sin aviso')],['15',tr('15 min antes')],['60',tr('1 hora antes')],['180',tr('3 horas antes')],['1440',tr('1 día antes')]];
-  const REMIND_DAY = [['',tr('Sin aviso')],['240',tr('La víspera a las 20:00')],['-480',tr('Ese día a las 8:00')]];
+  const REMIND_TIMED = [['',tr('Sin aviso')],['15',tr('15 min antes')],['60',tr('1 hora antes')],['180',tr('3 horas antes')],['1440',tr('1 día antes')],['10080',tr('1 semana antes')]];
+  const REMIND_DAY = [['',tr('Sin aviso')],['240',tr('La víspera a las 20:00')],['-480',tr('Ese día a las 8:00')],['9600',tr('Una semana antes, a las 8:00')]];
   const remind = el('select',{});
   const paintRemind = keep => {
     const opts = allDay.checked ? REMIND_DAY : REMIND_TIMED;

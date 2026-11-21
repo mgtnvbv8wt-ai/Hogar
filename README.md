@@ -66,3 +66,12 @@ Las capturas y registros quedan en `tests/out/` (no se sube).
 - Fotos: botón 📷 en la pestaña; la foto se reduce en el móvil (máx. 1600 px, JPEG) y viaja a la función como `image` (base64, máx. ~5 MB). AngIA la interpreta (invitaciones → eventos, recetas → compra, menú de la guardería → `add_menu_days`).
 - Herramientas de la función: `add_shopping_items`, `add_chore` (con repetición diaria/semanal/mensual), `add_event`, `add_menu_days` (upsert por día), `complete_items` (marca compra o tareas como hechas, como la app; nunca borra) y `remember_fact`.
 
+### Novedades (noviembre, 2)
+- **Resumen de buenos días** (`daily_brief` en notify, cron `resumen-dia` 15 6,7 * * *, el aviso comprueba que sean las 8 en Madrid): eventos de hoy, tareas, menú y tiempo de Torelló, redactado con Gemini (si falla, texto sencillo). Preferencia `brief`.
+- **Aviso de una semana antes** en eventos: 10080 min con hora; 9600 (8:00, siete días antes) en eventos de todo el día.
+- **Días sin cole**: se guardan en `menu_days` con la etiqueta `Sin cole` (entran en copias, calendario y avisos). Botón en la pestaña Menú; el aviso de la mañana dice «Hoy no hay cole».
+- **Estado de la app** (js/status.js + RPC `app_status`): versión, copia, avisos, AngIA y últimas ejecuciones de los cron.
+- **Orden de los pasillos** en la compra (por móvil, `hogar-catorder`).
+- La copia de seguridad incluye `angia_memory`.
+- Prueba: `tests/test_novedades.py`.
+

@@ -49,13 +49,36 @@ function itemRow(i) {
       state.allPlaces ? el('div',{class:'small muted',text:'🏠 ' + PLACE_NAME[i.place]}) : null, byLine('', i.added_by)),
     el('button',{class:'ghost del','aria-label':tr('Borrar'),text:'×',style:'font-size:22px',onclick:()=>delItem(i)}));
 }
+// orden de las categorías = recorrido del súper; se guarda en este móvil
+const CAT_ORDER_KEY = 'hogar-catorder';
+function catList() {
+  let saved = []; try { saved = JSON.parse(localStorage.getItem(CAT_ORDER_KEY)) || []; } catch (_) {}
+  const known = CATS.map(c => c[0]), order = saved.filter(k => known.includes(k));
+  known.forEach(k => { if (!order.includes(k)) order.push(k); });
+  return order.map(k => [k, CAT_NAME[k]]);
+}
+function saveCatOrder(keys) { try { if (keys) localStorage.setItem(CAT_ORDER_KEY, JSON.stringify(keys)); else localStorage.removeItem(CAT_ORDER_KEY); } catch (_) {} }
+function aisleForm() {
+  const body = el('div');
+  const paint = () => {
+    const list = catList();
+    body.replaceChildren(el('h3',{text:tr('Orden de los pasillos')}),
+      el('p',{class:'small muted',text:tr('Pon las categorías en el orden en que recorres el súper. Solo cambia en este móvil.')}),
+      ...list.map(([k, label], i) => el('div',{class:'adm-row'}, el('div',{class:'cn'}, (CAT_ICON[k] || '') + ' ' + label),
+        el('button',{class:'ghost','aria-label':tr('Subir'),text:'↑',...(i === 0 ? { disabled:'' } : {}),onclick:() => { const ks = list.map(x => x[0]); [ks[i - 1], ks[i]] = [ks[i], ks[i - 1]]; saveCatOrder(ks); paint(); render(); }}),
+        el('button',{class:'ghost','aria-label':tr('Bajar'),text:'↓',...(i === list.length - 1 ? { disabled:'' } : {}),onclick:() => { const ks = list.map(x => x[0]); [ks[i + 1], ks[i]] = [ks[i], ks[i + 1]]; saveCatOrder(ks); paint(); render(); }}))),
+      el('div',{class:'row',style:'margin-top:12px'}, el('button',{class:'ghost',text:tr('Orden original'),onclick:() => { saveCatOrder(null); paint(); render(); }}),
+        el('button',{text:tr('Cerrar'),style:'flex:1',onclick:closeSheet})));
+  };
+  openSheet(body); paint();
+}
 function renderShop() {
   const box = $('#shopList'); box.replaceChildren();
   const here = state.items.filter(i => state.allPlaces || i.place === state.place);
   if (state.allPlaces && here.length) box.append(el('div',{class:'small muted',style:'margin:0 2px 8px',text:tr('Vista de las dos viviendas. Elige una para añadir productos.')}));
   const pending = here.filter(i=>!i.done), done = here.filter(i=>i.done);
   if (!here.length) box.append(el('div',{class:'card'}, emptyState('🛒', state.allPlaces ? tr('No hay nada por comprar.') : tr('La lista de ') + PLACE_NAME[state.place] + tr(' está vacía.'))));
-  for (const [k, label] of CATS) {
+  for (const [k, label] of catList()) {
     const its = pending.filter(i => catOf(i) === k); if (!its.length) continue;
     box.append(el('div',{class:'group-title',text:(CAT_ICON[k] || '') + ' ' + label}));
     const c = el('div',{class:'card'}); its.forEach(i => c.append(itemRow(i))); box.append(c);
@@ -64,6 +87,7 @@ function renderShop() {
     box.append(el('div',{class:'group-title',text:tr('Comprado')}));
     const c = el('div',{class:'card'}); done.forEach(i => c.append(itemRow(i))); box.append(c);
   }
+  if (pending.length > 1) box.append(el('button',{class:'ghost',style:'width:100%;margin-top:6px;font-size:13px',text:tr('↕ Orden de los pasillos'),onclick:aisleForm}));
   $('#clearDone').hidden = !done.length || state.allPlaces;
   renderStaples(); renderPlaceSeg();
 }

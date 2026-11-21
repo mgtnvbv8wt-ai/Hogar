@@ -43,7 +43,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('mess
 
 /* preferencias de avisos de cada persona (tabla notif_prefs; las aplica el servidor al enviar) */
 const NOTIF_KINDS = [['chat', 'Mensajes del chat'], ['shop', 'Productos nuevos en la compra'], ['chores', 'Tareas nuevas'], ['events', 'Eventos nuevos'],
-  ['reminders', 'Recordatorios de eventos'], ['today', 'Resumen de tareas del día (8:05)'], ['menu', 'Menú de la guardería (8:30)']];
+  ['reminders', 'Recordatorios de eventos'], ['today', 'Resumen de tareas del día (8:05)'], ['menu', 'Menú de la guardería (8:30)'], ['brief', 'Resumen de buenos días (8:15)']];
 async function loadNotifPrefs() {
   const { data, error } = await sb.from('notif_prefs').select('prefs').eq('user_id', state.user.id).maybeSingle();
   if (error) throw error;
