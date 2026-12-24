@@ -20,6 +20,14 @@ function ago(iso) {
   const m = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
   return m < 2 ? 'ahora' : m < 60 ? tr('hace ') + m + ' min' : m < 1440 ? tr('hace ') + Math.round(m / 60) + ' h' : tr('hace ') + Math.round(m / 1440) + ' d';
 }
+// icono del cielo a partir de la lluvia, la radiación solar y la hora (la estación no mide nubes)
+function skyIcon(r) {
+  if (r.rain_rate_mm > 0) return '🌧️';
+  const h = Number(new Date(r.taken_at).toLocaleString('en-GB', { timeZone: 'Europe/Madrid', hour: '2-digit', hour12: false }));
+  if (h < 8 || h >= 20) return '🌙';
+  if (r.solar_wm2 == null) return '';
+  return r.solar_wm2 >= 200 ? '☀️' : r.solar_wm2 >= 60 ? '⛅' : '☁️';
+}
 function renderWeather(box) {
   box.append(el('div',{class:'group-title',text:tr('El tiempo')}));
   if (!state.stations.length) {
@@ -43,16 +51,17 @@ function renderWeather(box) {
       return;
     }
     const old = Date.now() - new Date(r.taken_at).getTime() > 3 * 3600e3;
-    const stats = [
-      r.humidity != null ? '💧 ' + fnum(r.humidity, 0) + ' %' : null,
-      r.wind_kmh != null ? '💨 ' + fnum(r.wind_kmh, 0) + ' km/h ' + compass(r.wind_dir) : null,
-      r.rain_today_mm != null ? '🌧 ' + fnum(r.rain_today_mm, 1) + tr(' mm hoy') : null,
-    ].filter(Boolean);
+    const cell = (label, value, cls) => el('div',{class:'m ' + (cls || '')}, el('div',{class:'ml',text:label}), el('div',{class:'mv',text:value}));
+    const t = v => v != null ? fnum(v, 1) + '°' : '—';
     box.append(el('button',{class:'wx',onclick:()=>weatherDetail(k, r)},
-      el('div',{}, el('div',{class:'where',text:label}),
-        el('div',{class:'big',text: r.temp_c != null ? fnum(r.temp_c, 1) + '°' : '—'}),
-        el('div',{class:'small muted',style:'margin-top:4px',text: old ? tr('Sin datos recientes · ') + ago(r.taken_at) : ago(r.taken_at) + (st.stale ? tr(' · sin conexión') : '')})),
-      el('div',{class:'stats'}, ...stats.map(t => el('div',{text:t})))));
+      el('div',{class:'wx-top'},
+        el('div',{}, el('div',{class:'where',text:label}),
+          el('div',{class:'small muted',text: old ? tr('Sin datos recientes · ') + ago(r.taken_at) : ago(r.taken_at) + (st.stale ? tr(' · sin conexión') : '')})),
+        old ? null : el('div',{class:'cond','aria-hidden':'true',text:skyIcon(r)})),
+      el('div',{class:'wx-main'},
+        cell(tr('Exterior'), t(r.temp_c), 'out'),
+        cell(tr('Interior'), t(r.indoor_temp_c)),
+        cell(tr('Lluvia hoy'), r.rain_today_mm != null ? fnum(r.rain_today_mm, 1) + ' mm' : '—'))));
   });
 }
 function sparkline(points) {                     // [{t: ms, v: número}] → SVG
